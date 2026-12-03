@@ -1,5 +1,7 @@
 # Product
 
+Before any implementation, read `docs/KRIYA-MASTER-HANDOVER.md` and the supporting verified audit documents. The master handover is the canonical product, architecture, feature-status, free-first, security, and staged implementation reference. Historical `docs/AGENT-HANDOFF.md` content has been superseded; follow its canonical redirect.
+
 This repository implements KRIYA, an AI-native professional video editing and generation platform. Stage 1 is an ordinary, local-first video editor that remains useful while every external AI provider is disconnected.
 
 # Core architecture
