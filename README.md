@@ -42,11 +42,11 @@ The agent currently understands these exact edit requests. It does not generate 
 
 ## Deploy for free
 
-The repository includes a GitHub Pages workflow that tests, builds, and publishes the browser editor after a push to `main`. In the repository settings, open **Pages** and choose **GitHub Actions** as the build source. The site will be at `https://maksmit0611.github.io/KRIYA/` after the deployment succeeds. GitHub Pages hosting for a public repository and the local agent require no API key. The published app keeps projects and original media in each visitor's browser; it does not provide cloud backup or shared editing.
+Cloudflare Pages is the recommended static frontend host for KRIYA's intended commercial direction. Connect the repository, run `bun install --frozen-lockfile`, build with `bun run build`, and publish `dist/`. Use `BASE_PATH=/` for a root-domain deployment. Free quotas and commercial terms apply; review the current Cloudflare plan limits before launch. The frontend remains browser-local unless the optional backend and private media storage are configured.
 
-For a quick Freebuff workspace preview, run `bun run dev` and use its isolated preview port. A workspace preview is not a verified persistent public deployment. GitHub Pages is the simplest documented public option for this static Vite build. Cloudflare Pages also supports free static hosting if you prefer connecting the GitHub repository there; use `bun run build`, output directory `dist`, and the default root base path.
+GitHub Pages remains an optional demo path only. It is not suitable for hosting KRIYA as a commercial SaaS under GitHub's published Pages policy. The existing workflow is not proof of a successful deployment: its last observed main run failed at deployment because Pages was disabled. For a Freebuff preview, run `bun run dev` in its hosted workspace; a preview sandbox is not a durable production deployment.
 
-To add the cloud checkpoint and sign-in flow described in the separate KRIYA handoff, the Stage 5 source files must first be supplied. That flow then needs free Convex and Clerk projects, the matching Clerk JWT configuration, `VITE_CONVEX_URL`, `VITE_CLERK_PUBLISHABLE_KEY`, and `CLERK_JWT_ISSUER_DOMAIN` in the Convex function environment. These are not needed for this local editor or its GitHub Pages deployment. Real AI generation, cloud media storage, durable jobs, and authoritative MP4 rendering still require server-side services and cannot be enabled by adding a frontend key.
+The optional Clerk/Convex checkpoint flow is already present in the current source tree, but requires owner configuration and live verification. Follow [CLOUD-DEVELOPMENT.md](docs/CLOUD-DEVELOPMENT.md) and use [AGENT-HANDOFF-VERIFIED.md](docs/AGENT-HANDOFF-VERIFIED.md) as the verified source inventory. Configure `VITE_CONVEX_URL`, `VITE_CLERK_PUBLISHABLE_KEY`, and `CLERK_JWT_ISSUER_DOMAIN` only in their correct environments. Real AI generation, cloud media storage, durable jobs, and authoritative MP4 rendering still require server-side services and cannot be enabled by adding a frontend key.
 
 ## How to use the editor
 
@@ -63,7 +63,7 @@ Original media and the active project are stored only in that browser profile. T
 
 `src/lib/project/types.ts` defines the canonical project, asset, timeline, clip, version, and audit types. `schemas/` contains JSON Schema contracts. `src/lib/timeline/commands.ts` validates and applies non-mutating timeline operations. `src/lib/project/storage.ts` stores local project metadata and original blobs in separate IndexedDB stores. React views render that state and dispatch commands; provider/model SDKs are not embedded in the editor.
 
-See [`AGENTS.md`](./AGENTS.md) for required architectural and safety rules.
+See [`AGENTS.md`](./AGENTS.md) for required architectural and safety rules. See [the repository audit](docs/REPOSITORY-AUDIT.md) for a verified feature matrix, free-first architecture, deployment findings, and the five-stage roadmap.
 
 ## Not implemented in this stage
 
