@@ -59,10 +59,6 @@ The optional Clerk/Convex checkpoint flow is already present in the current sour
 
 Original media and the active project are stored only in that browser profile. The JSON manifest references asset metadata but does not contain or back up media bytes. Do not clear browser storage until you have exported the project manifest and preserved your source files separately.
 
-## Complete engineering handover
-
-The canonical continuation brief and reusable master prompt are in [`docs/KRIYA-MASTER-HANDOVER.md`](docs/KRIYA-MASTER-HANDOVER.md). All coding agents must read it before implementation. The old [`docs/AGENT-HANDOFF.md`](docs/AGENT-HANDOFF.md) now redirects to that canonical handover to avoid relying on a stale historical file inventory.
-
 ## Architecture boundaries
 
 `src/lib/project/types.ts` defines the canonical project, asset, timeline, clip, version, and audit types. `schemas/` contains JSON Schema contracts. `src/lib/timeline/commands.ts` validates and applies non-mutating timeline operations. `src/lib/project/storage.ts` stores local project metadata and original blobs in separate IndexedDB stores. React views render that state and dispatch commands; provider/model SDKs are not embedded in the editor.
