@@ -1,40 +1,96 @@
 # Deploy KRIYA without running a server on your laptop
 
-## Hosted frontend result
+## Recommended: Cloudflare Pages for the frontend
 
-A private KRIYA frontend was successfully deployed on 16 October 2026: [Open KRIYA Creative Studio](https://kriya-creative-studio-smit.sillytrout257.chatgpt.site). Deployment succeeded through Sites. It includes the offline knowledge assistant, local editor, project charts, local reference memory and edit preview. No Convex/Clerk/Groq values were available for that build; hosted reasoning, private cloud memory/knowledge and cloud checkpoints are not active or verified on this deployment. Browser interaction QA was unavailable in this execution environment; native deployment status confirms hosting, not full end-to-end behavior.
+KRIYA is a static React/Vite frontend plus an optional Convex backend. For the intended commercial SaaS direction, Cloudflare Pages is the recommended free-first static host. GitHub Pages is not suitable as free hosting for an online business or commercial SaaS under GitHub's published Pages policy.
 
-The Site is owner-private. It is a separate hosted frontend copy of the repository; GitHub pushes do not automatically republish it. Use its Sites workflow to publish later changes, or enable the GitHub Pages workflow for repository-driven hosting.
+Connect \`Maksmit0611/KRIYA\` to Cloudflare Pages and configure:
 
-KRIYA has two deployment parts: a static React frontend and a Convex backend. Groq runs the optional model. Keeping those hosted avoids running a model or persistent server on your MacBook. Media editing/preview still uses browser resources.
+- Framework preset: Vite (or none)
+- Build command: \`bun install --frozen-lockfile && bun run build\`
+- Build output: \`dist\`
+- Root directory: \`/\`
+- \`BASE_PATH=/\`
+- Optional public frontend build variables: \`VITE_CLERK_PUBLISHABLE_KEY\`, \`VITE_CONVEX_URL\`
 
-## Freebuff path
+Only public Clerk publishable configuration and Convex URL belong in frontend build variables. Provider keys, Clerk secret keys, Convex deployment credentials, and Supermemory keys must remain server-side.
 
-Freebuff can edit this GitHub repository, run build/test commands and provide its supported hosted deployment workflow. Its published project describes Web/Cloud hosted environments and deployment workflows; those features do not remove the need for KRIYA's Convex/Clerk/Groq account configuration. Its included coding models are not an API credential for KRIYA.
+Official limits: https://developers.cloudflare.com/pages/platform/limits/
 
-Open/import `Maksmit0611/KRIYA` in Freebuff and use the repo's instructions, not a rewritten app:
+## Backend and cloud checkpoints
 
-1. Read `AGENTS.md`, `docs/AGENT-BRAIN.md` and `docs/CLOUD-DEVELOPMENT.md`.
-2. Install with `bun install --frozen-lockfile`; run `bun run typecheck`, `bun test`, `bun run build`.
-3. Set the two public frontend build variables through the environment UI. Keep all provider/deploy secrets outside source and outside `VITE_` variables.
-4. Deploy the static `dist/` output using Freebuff's available publish workflow. Use root `BASE_PATH=/` for a root-domain site; use the appropriate subpath otherwise. A preview sandbox is not proof of a durable production URL.
-5. Authenticate the Convex CLI with your own account and deploy the cloud backend separately. Configure the issuer, Groq key/free-plan acknowledgment and allowed Clerk subjects there. Complete the live acceptance checklist.
+The repository contains an optional Clerk/Convex development checkpoint path and a bounded hosted-agent action. It is not live-verified until the owner configures the accounts and completes the acceptance checklist.
 
-Source: [Freebuff project](https://github.com/CodebuffAI/freebuff).
+Follow [CLOUD-DEVELOPMENT.md](CLOUD-DEVELOPMENT.md) for:
+- Convex development deployment.
+- Clerk Organizations.
+- Clerk JWT template named \`convex\` with \`aud: "convex"\` and trusted \`workspaceId: "{{org.id}}"\`.
+- \`CLERK_JWT_ISSUER_DOMAIN\` on the Convex deployment.
+- Frontend variables \`VITE_CLERK_PUBLISHABLE_KEY\` and \`VITE_CONVEX_URL\`.
+- Live sign-in, organization-scope, checkpoint and conflict tests.
 
-## Other hosting choices
+Cloud checkpoints contain metadata only. They do not upload source media or enable cross-device media editing.
 
-| Host | What it hosts | Configuration |
-| --- | --- | --- |
-| GitHub Pages | Static frontend | Existing `.github/workflows/pages.yml`; repository Settings → Pages → Source: GitHub Actions. Public-repo free hosting limits apply. Set the public frontend variables in Actions Variables |
-| Cloudflare Pages | Static frontend | Connect GitHub; build `bun run build`; output `dist`; `BASE_PATH=/`; two public frontend build variables. Keep external Convex backend |
-| ChatGPT Sites | A private hosted frontend in this workspace | Same built React assets; optional Convex/Groq still requires owner configuration. Site identity and publishing are managed separately from GitHub |
-| Convex cloud Free plan | Authenticated backend/database and model action | `bun run convex:dev` / `bun run convex:check`; not a general static web frontend host in this setup |
+## Private media storage — future implementation
 
-A public commercial application should check the frontend host's terms and service limits before launch. Free tiers are quota-limited; the code cannot guarantee zero spend after an account is upgraded to billing.
+Use Cloudflare R2 as a candidate for private original media storage after implementing:
+- Authenticated server-side upload authorization.
+- Short-lived signed upload/download URLs.
+- User/workspace/project ownership checks.
+- MIME and file-signature checks plus file-size limits.
+- Malware/file-safety scanning where required.
+- Immutable original objects and separate derived assets.
+- Object lifecycle/retention policy.
+- Quota and cost controls.
+- Retry-safe uploads and job provenance.
 
-## Existing Pages failure
+R2's free allowance is limited and usage above it may incur cost. Do not claim cloud media storage until this path is implemented and live-tested.
 
-The latest main-branch run inspected before these changes was `38230905552`: the repository's prior merge message records successful build/artifact checks but a Pages 404 because Pages was not enabled. The GitHub connector cannot change repository administration settings. Enable Pages via repository Settings → Pages and rerun the workflow; there is no need to buy hosting for this frontend. Never paste a broad personal access token into the application to solve this.
+Official pricing: https://developers.cloudflare.com/r2/pricing/
 
-[GitHub Pages configuration](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/).
+## Hosted AI reasoning
+
+The optional text-reasoning path uses a server-side Groq adapter, strict KRIYA quotas, explicit user consent, and an owner allowlist. Groq's Free plan has model-specific limits and can change. Keep paid providers disabled and do not add automatic paid fallback when zero spend is required.
+
+Other text adapters remain optional and are not included in a free production guarantee. A consumer AI chat subscription is not an API credential for KRIYA.
+
+## GitHub Pages demo path (optional)
+
+The existing Pages workflow can be retained for a non-commercial demo only. The last observed main deployment run failed with HTTP 404 at \`actions/deploy-pages\` because Pages was disabled in repository settings. The build and artifact upload had succeeded.
+
+If a non-commercial demo is desired:
+1. Open repository Settings → Pages.
+2. Enable GitHub Actions as the publishing source.
+3. Run the workflow manually or push to main.
+4. Verify the actual deployed URL and browser behavior.
+
+Workflow logs: https://github.com/Maksmit0611/KRIYA/actions/runs/39110571168
+
+## Local / Freebuff preview
+
+Run:
+\`\`\`sh
+bun install --frozen-lockfile
+bun run dev
+\`\`\`
+
+Use Freebuff's hosted workspace preview. A preview sandbox is not a persistent production deployment. Freebuff's included coding model is not a free public inference API for every KRIYA visitor and does not automatically configure Convex, Clerk, R2, or generation-provider accounts.
+
+## Verification commands
+
+\`\`\`sh
+bun run typecheck
+bun test
+bun run build
+\`\`\`
+
+These checks validate local source, not live auth, cloud media, hosted provider calls, transcription, generation, or final rendering.
+
+## Official references
+
+- Cloudflare Pages limits: https://developers.cloudflare.com/pages/platform/limits/
+- Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/
+- Cloudflare R2 pricing: https://developers.cloudflare.com/r2/pricing/
+- Convex production limits: https://docs.convex.dev/production/state/limits
+- Clerk pricing: https://clerk.com/pricing
+- GitHub Pages policy/limits: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits

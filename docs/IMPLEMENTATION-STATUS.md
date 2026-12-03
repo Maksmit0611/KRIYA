@@ -1,118 +1,92 @@
-# IMPLEMENTATION-STATUS.md
+# KRIYA implementation status — verified 3 December 2026
 
-## Current agent extension
+> This status is based on source inspection of main at \`c48dc8ceb04c095f6580ab1111f6471ad2f7bb07\`, GitHub Actions records, and the tracked file tree. The audit branch contains the expanded evidence-based report at [REPOSITORY-AUDIT.md](./REPOSITORY-AUDIT.md) and a corrected agent handoff at [AGENT-HANDOFF-VERIFIED.md](./AGENT-HANDOFF-VERIFIED.md). No live browser QA or owner-account end-to-end test was performed.
 
-The local Stage 5 history below is retained. The Agent workspace adds offline retrieval from 45 source-backed knowledge records, explicit local/cloud memory, private JSON knowledge imports, JSON skills/provider/design registries, project charts, a free-first Groq adapter, disabled-by-default OpenAI/Anthropic/Gemini/Grok adapters, and optional Supermemory v5 recall. See [AGENT-BRAIN.md](AGENT-BRAIN.md), [DATA-SOURCES.md](DATA-SOURCES.md) and [DEPLOYMENT.md](DEPLOYMENT.md) for exact capabilities and free setup. Live provider calls, Supermemory, Clerk authentication and Convex persistence remain unverified without owner credentials. This does not implement media generation, transcription or a final render worker.
+## Executive status
 
-KRIYA is a human-led, AI-native creative editing platform. Its core promise is that every edit and generated asset remains part of a structured, editable project rather than being flattened into an opaque video file.
+KRIYA currently has a usable local-first browser editing foundation, deterministic offline editing assistant, offline knowledge retrieval, explicit memory, and optional hosted reasoning / Clerk / Convex cloud checkpoint code. It is not yet a complete AI image/video generation studio or production video editor.
 
-This status document tracks the local Stage 5 commitments for the offline edit assistant and the local-first editor foundations checked into this workspace. It is written from the authoring lens in `src/lib/agent/local.ts`: the local agent is an *offline* assistant that previews an edit against the current project and timeline, asks for approval, and only then applies a validated command. It does not call a live model or provider, and it does not generate media.
+## Implemented in the current source tree
 
-## Local Stage 5 commitments
+- React/TypeScript/Vite frontend with Bun scripts.
+- Local video, audio, and image import with MIME/file-signature checks and browser metadata extraction.
+- Original media stored separately from local project metadata in IndexedDB.
+- Versioned project, timeline, asset and editing-command contracts with AJV/JSON Schema validation.
+- Deterministic editing commands for insert, split, trim, move, ripple delete, duplicate, delete, speed, transform, opacity, and audio gain.
+- Locked-track and stale-timeline-version rejection.
+- Local autosave, undo/redo, version snapshots, restore, and audit events.
+- Browser playback and silent Canvas/MediaRecorder WebM picture preview export, subject to browser codec and memory limitations.
+- Editable project-manifest JSON export (manifest does not include original media bytes).
+- Offline edit assistant for four exact commands: split selected clip at playhead, delete selected clip, duplicate selected clip, and set selected clip speed.
+- Offline knowledge retrieval over bundled guidance.
+- Explicit local memory.
+- Agent Studio UI for Overview, Knowledge, Skills, Memory and Edit Preview.
+- Optional Clerk/Convex provider mounting, organization UI, workspace-scoped metadata checkpoint get/save, private knowledge, explicit cloud memory, quota/activity tracking and hosted model action.
+- Server-side Groq-first text model adapter; OpenAI/Anthropic/Gemini/Grok adapters are optional and disabled unless paid-provider enablement is deliberately configured.
+- Optional Supermemory v5 adapter for explicitly saved notes.
 
-### 1. Offline edit assistant
+## Implemented in source, but live verification required
 
-The assistant is reachable from the app UI and runs entirely in the browser.
+- Clerk authentication and JWT issuer configuration.
+- Convex cloud deployment, functions and database.
+- Workspace organization claim and user/workspace isolation.
+- Metadata checkpoint get/save and conflict guard.
+- Hosted Groq model request and provider quotas.
+- Private knowledge import and deletion.
+- Cloud memory and optional Supermemory recall.
 
-- Accepts candidate edit requests for a selected clip and previews the resulting timeline change before anything is applied.
-- Supports split at the playhead, delete, duplicate, and speed change for the currently selected clip.
-- Returns a preview of the clip count and duration change, plus the command(s) it intends to apply.
-- Only applies the edit after explicit user approval.
-- Uses the same validated timeline command path, version history, and audit trail as manual edits.
-- Rejects stale requests: if the timeline or selection has changed since the preview was generated, the assistant requires a fresh preview before applying.
+The cloud code has unit/in-memory test coverage, but this audit did not have the owner's account configuration or credentials. Do not describe any of these as live operational until the acceptance tests in CLOUD-DEVELOPMENT.md and AGENT-BRAIN.md have been completed against real accounts.
 
-What it does not do locally:
+## Not implemented in the current tree
 
-- It does not generate media.
-- It does not transcribe speech.
-- It does not call an external model or provider.
-- It does not invoke a live API key-based backend.
+- Actual text-to-image, image-to-image, text-to-video, image-to-video, or video-to-video generation.
+- Working Kling, Seedance, Higgsfield, Krea, FLUX or other media-generation adapters.
+- Speech-to-text provider and durable transcription job execution.
+- Transcript editing, word-level transcript workflow, subtitle generation and SRT/VTT export.
+- Motion-graphics rendering, keyframe animation, transitions, effects or Lottie runtime.
+- Audio mixing/rendering and music generation/catalog/licensing workflow.
+- Character creation/reference continuity runtime.
+- Real multi-agent orchestration and delegated subagent execution.
+- MCP client/tool execution and sandboxed CLI integrations.
+- Durable asynchronous worker queue, job retries, cancellation and webhook processing.
+- Private cloud media upload/download, object storage, CDN, cloud restore/import.
+- Authoritative MP4 rendering with audio, captions, graphics, transitions and effects.
+- Production moderation/classifier service.
+- Granular organization roles, collaboration, production backup/recovery and observability.
+- Executable evaluator runner. A regression corpus or schema alone is not a running evaluator.
 
-### 2. Validated command envelope
+## CI and deployment
 
-Editing commands are not raw side-effects. They arrive with:
+Latest observed main Pages run: 39110571168, commit c48dc8c. Install, Bun tests, build and artifact upload passed. Pages deployment failed with HTTP 404 because GitHub Pages was not enabled. The current repository metadata reported \`has_pages=false\`.
 
-- a project id
-- a command id
-- an expected timeline version
+Latest observed code-check runs: 39110499408 and 39110485518 on commit 6948921. Typecheck, tests and build passed on the LLM runtime branch, which had the same tracked file tree as main.
 
-Command application:
+The Pages workflow's build output had a 570.18 kB minified JS chunk, above Vite's 500 kB warning threshold. The Agent Studio should be lazy-loaded. The static frontend should use Cloudflare Pages for KRIYA's intended commercial direction; GitHub Pages terms prohibit using the service as free hosting for a commercial SaaS.
 
-- validates the command structurally
-- validates the timeline
-- checks that the project id matches the active project
-- rejects the command when the timeline version is stale
-- applies one deterministic operation from the known edit-command op set
-- increments the timeline version
-- records affected object ids
-- preserves source media as an immutable original
+## Known documentation drift
 
-### 3. Local editing invariants
+The previous AGENT-HANDOFF.md inventory referenced files absent from the current tree, including transcription engine/types, provider routing/adapters/jobs, security/evaluation modules, export preflight, tool registry, and several agent/caption/transcription schemas. Use AGENT-HANDOFF-VERIFIED.md and REPOSITORY-AUDIT.md instead of treating those historical references as implemented.
 
-- Editing is non-destructive. Source media is stored separately from project/timeline metadata, and edits reference source asset ids and source ranges rather than overwriting originals.
-- User-visible mutations get undo/redo, version snapshots, restore, and audit entries.
-- Audit entries carry actor, timestamp, command id, op, before/after versions, and affected ids.
-- Project/timeline state is validated against JSON Schema contracts before it is used or persisted.
+## Free-first next steps — maximum five stages
 
-### 4. Local persistence and export
+1. Stability, lazy-loaded agent workspace, browser QA, Clerk/Convex live auth, signed R2 media upload/download, user isolation.
+2. Manual transcript/caption import, one Whisper-compatible transcription adapter, word timestamps, captions editor/export/remapping and audio sync.
+3. One real generation provider adapter at a time, durable idempotent jobs, cost/quota display, cancellation, provenance and no paid auto-fallback.
+4. Motion graphics, licensed music/audio workflow, character reference packs and continuity review.
+5. Isolated render worker, authoritative MP4/audio/caption QA, export preflight, safety, observability, quotas, backup/recovery and executable evaluator.
 
-- The active project and original media are stored locally in the browser.
-- Project metadata and original media blobs live in separate storage stores.
-- The app supports downloading an editable project manifest.
-- The manifest references asset metadata and does not back up media bytes.
-- A local browser canvas/WebM preview export is supported when the browser supports it. That export is browser-generated WebM preview output, not authoritative H.264 MP4.
+## Free-tier reality
 
-### 5. Schema contracts and tests
+The local editor and open-source software can be used without paid inference. Cloudflare Pages/Workers/R2, Convex Free, Clerk Hobby, Groq Free, and Workers AI have published quotas and eligibility restrictions. They are not unlimited or guaranteed free for production. GPU generation and render workers cannot be promised at zero cost. Check official current pricing, quotas, licensing, and commercial terms before enabling a service. See REPOSITORY-AUDIT.md for current source links and constraints.
 
-The checked-in JSON Schema contracts include:
+## Local checks
 
-- `edit-command.schema.json`
-- `agent-run.schema.json`
-- `agent-tool-call.schema.json`
-- `agent-tool-input.schema.json`
-- `agent-tool-output.schema.json`
-- `audit-event.schema.json`
-- `transcript.schema.json`
-- `caption-track.schema.json`
-- `provider.schema.json`
-- `rights.schema.json`
-- `consent.schema.json`
-- `asset.schema.json`
-- `project.schema.json`
-- `timeline.schema.json`
-- `generation-job.schema.json`
-- `render-job.schema.json`
-- `transcription-job.schema.json`
+Run:
+\`\`\`sh
+bun install --frozen-lockfile
+bun run typecheck
+bun test
+bun run build
+\`\`\`
 
-The local test suite exercises the command envelope, timeline integrity, preview/commit behavior, and validation. The behavioral goal for the local Stage 5 path is the same one stated in `src/lib/agent/local.ts`: show a selected clip operation, require approval, apply only validated commands, and keep the timeline versioned and auditable.
-
-> This document’s doc-consistency lens is the local Stage 5 derivation in `src/lib/agent/local.ts`. That file is the “Tests Passing” source for this draft: its docstrings define the offline assistant’s intended preview/approval/commit behavior, the validated command envelope, and the refusal set for a local-only agent. The short test summary below is anchored to that docstring behavior, not to any live provider or backend.
-
-## Tests Passing
-
--local `bun run typecheck` and `bun test` are the checks that can run in this workspace.
--the behavioral goal for the local Stage 5 path is met for the checks that can run here: the offline assistant previews a selected clip operation, requires approval, applies only validated commands, and keeps the timeline versioned and auditable.
--`bun run typecheck` reports no TypeScript errors blocking the frontend build.
--`bun test` covers command envelope validation, stale version rejection, timeline integrity, and the local agent preview/commit contract.
--the local agent does not claim provider, transcription, render-worker, moderation, async-job, or production-auth behavior here, because those services are out of scope for this workspace.
-
-## What is not verified here
-
-- A live Convex deployment is not verified in this workspace.
-- Clerk/Convex cloud flow is not verified in this workspace.
-- Provider, render, worker, moderation, and async-job backends are not connected here.
-- Production authentication, team roles, resumable cloud uploads, malware scanning, FFprobe/proxy processing, and authoritative MP4 rendering are not claimed here.
-
-## Development cloud path
-
-Repository wiring now includes optional Clerk/Convex providers, organization controls, workspace-scoped checkpoint get/save, server validation and revision conflict guards. See [CLOUD-DEVELOPMENT.md](CLOUD-DEVELOPMENT.md) for the audit, environment values and live acceptance checklist. Local typecheck, build and all 18 tests pass, including in-memory Convex handler tests. Cloud deployment, sign-in and end-to-end persistence remain unverified until owner configuration; metadata checkpoints do not back up media.
-
-## Out of scope for this workspace
-
-Per the project docs, the following remain out of scope for this workspace:
-
-- Production cloud deployment and production auth verification
-- Provider/render/worker/moderation/async-job/production-auth items
-- Any provider API keys or secrets in source code, project JSON, prompts, logs, exports, or version history
-
-The app can still run locally without those things. The local Stage 5 commitments above are honest about what is checked in, what is tested locally, and what still needs a server-side service or a verified cloud deployment before it can be claimed as production behavior.
+A passing build is not proof of browser QA, live auth, cloud storage, transcription, generation, or final rendering.
