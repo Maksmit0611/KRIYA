@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent } from "react";
 import {
   Activity, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clapperboard,
@@ -13,7 +13,7 @@ import { getOriginalMedia, saveOriginalMedia } from "./lib/project/storage";
 import { inspectUpload } from "./lib/media/inspect";
 import { getBrowserPreviewDuration } from "./lib/media/previewDuration";
 import { CloudCheckpoint } from "./components/CloudCheckpoint";
-import { AgentPanel } from "./components/AgentPanel";
+const AgentPanel = lazy(() => import("./components/AgentPanel").then((module) => ({ default: module.AgentPanel })));
 import type { LocalEditProposal } from "./lib/agent/local";
 
 type ToastState = { message: string; error?: boolean };
@@ -275,7 +275,7 @@ export default function App() {
       <footer className="statusbar"><span title={editor.storageWarning ?? undefined}><i className="status-dot" /> {editor.storageWarning ? "STORAGE NEEDS ATTENTION" : editor.ready ? "LOCAL PROJECT" : "OPENING PROJECT"}</span><span>{state.project.settings.fps} FPS <i>·</i> REC.709 <i>·</i> {state.timeline.tracks.length} TRACKS</span><button onClick={exportProjectJson}>PROJECT DATA <ChevronDown size={11} /></button></footer>
       {contextMenu && <div className="context-menu" style={{ top: contextMenu.y, left: contextMenu.x }} onClick={(event) => event.stopPropagation()}><button onClick={() => run({ op: "timeline.duplicate", args: { clipId: contextMenu.clipId } })}><Copy size={12} /> Duplicate clip</button><button onClick={() => run({ op: "timeline.split", args: { clipId: contextMenu.clipId, atMs: playhead } })}><Scissors size={12} /> Split at playhead</button><button onClick={() => run({ op: "timeline.delete", args: { clipId: contextMenu.clipId } })}><Trash2 size={12} /> Delete clip</button></div>}
       {renderOpen && <RenderModal config={renderConfig} setConfig={setRenderConfig} progress={renderProgress} busy={renderBusy} timeline={state.timeline} previewDurationMs={getBrowserPreviewDuration(state.timeline, state.assets)} onClose={() => !renderBusy && setRenderOpen(false)} onStart={() => void startRender()} onProject={exportProjectJson} />}
-      {agentOpen && <AgentPanel state={state} playheadMs={playhead} onClose={() => setAgentOpen(false)} onApply={(proposal: LocalEditProposal) => { editor.dispatch(proposal.command); setToast({ message: "Agent edit applied · version saved" }); }} />}
+      {agentOpen && <Suspense fallback={<div className="toast" role="status">Loading KRIYA Agent Studio…</div>}><AgentPanel state={state} playheadMs={playhead} onClose={() => setAgentOpen(false)} onApply={(proposal: LocalEditProposal) => { editor.dispatch(proposal.command); setToast({ message: "Agent edit applied · version saved" }); }} /></Suspense>}
       {toast && <div className={`toast${toast.error ? " error" : ""}`}>{toast.error ? <CircleHelp size={13} /> : <Check size={13} />} {toast.message}</div>}
     </div>
   );
